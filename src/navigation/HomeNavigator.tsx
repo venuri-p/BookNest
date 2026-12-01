@@ -11,9 +11,7 @@ export function HomeNavigator() {
         {() => <PlaceholderScreen title="Home Screen" />}
       </Stack.Screen>
 
-      <Stack.Screen
-        name="BookDetails"
-        options={{ title: 'Book Details' }}>
+      <Stack.Screen name="BookDetails" options={{ title: 'Book Details' }}>
         {() => <PlaceholderScreen title="Book Details Screen" />}
       </Stack.Screen>
     </Stack.Navigator>

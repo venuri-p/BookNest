@@ -1,4 +1,3 @@
-
 import { Pressable, StyleSheet, Text } from 'react-native';
 import { colors, spacing } from '../../theme';
 
@@ -8,17 +7,14 @@ type AppButtonProps = {
   disabled?: boolean;
 };
 
-export function AppButton({
-  title,
-  onPress,
-  disabled = false,
-}: AppButtonProps) {
+export function AppButton({ title, onPress, disabled = false }: AppButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
       disabled={disabled}
-      style={[styles.button, disabled && styles.disabled]}>
+      style={[styles.button, disabled && styles.disabled]}
+    >
       <Text style={styles.label}>{title}</Text>
     </Pressable>
   );

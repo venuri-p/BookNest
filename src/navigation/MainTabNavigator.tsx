@@ -15,18 +15,11 @@ export function MainTabNavigator() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarIcon: ({ color, size }) => (
-          <Feather
-            name={route.name === 'HomeTab' ? 'home' : 'heart'}
-            size={size}
-            color={color}
-          />
+          <Feather name={route.name === 'HomeTab' ? 'home' : 'heart'} size={size} color={color} />
         ),
-      })}>
-      <Tab.Screen
-        name="HomeTab"
-        component={HomeNavigator}
-        options={{ title: 'Home' }}
-      />
+      })}
+    >
+      <Tab.Screen name="HomeTab" component={HomeNavigator} options={{ title: 'Home' }} />
       <Tab.Screen name="Favourites" options={{ title: 'Favourites' }}>
         {() => <PlaceholderScreen title="Favourites Screen" />}
       </Tab.Screen>
