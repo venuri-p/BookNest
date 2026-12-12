@@ -2,12 +2,18 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
-import { useAppDispatch } from '../../../app/hooks';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  StyleSheet,
+  Text,
+  useColorScheme,
+  View,
+} from 'react-native';
 import { AppButton } from '../../../components/ui/AppButton';
 import { authColors, spacing, typography } from '../../../theme';
 import { useRegisterMutation } from '../api/authApi';
-import { setCredentials } from '../authSlice';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
 import {
@@ -29,7 +35,6 @@ export function RegisterScreen({
   colorScheme,
   onToggleTheme,
 }: RegisterScreenProps) {
-  const dispatch = useAppDispatch();
   const systemScheme = useColorScheme();
   const [localScheme, setLocalScheme] = useState<'light' | 'dark'>(
     systemScheme === 'dark' ? 'dark' : 'light',
@@ -66,7 +71,7 @@ export function RegisterScreen({
     const lastName = nameParts.slice(1).join(' ') || firstName;
 
     try {
-      const response = await registerUser({
+      await registerUser({
         firstName,
         lastName,
         username: values.username,
@@ -74,14 +79,10 @@ export function RegisterScreen({
         password: values.password,
       }).unwrap();
 
-      dispatch(
-        setCredentials({
-          id: response.id,
-          username: response.username,
-          email: response.email,
-          firstName: response.firstName,
-          lastName: response.lastName,
-        }),
+      Alert.alert(
+        'Registration Simulated',
+        'Account creation is simulated in this prototype and is not persisted on the server. Please log in using sample credentials.',
+        [{ text: 'Go to Log in', onPress: onNavigateToLogin }],
       );
     } catch (error) {
       setAuthError(getAuthErrorMessage(error, 'Could not create account. Please try again.'));
