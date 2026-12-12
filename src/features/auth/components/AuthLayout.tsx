@@ -17,7 +17,6 @@ import { spacing, typography, type AuthColorTheme } from '../../../theme';
 type AuthLayoutProps = {
   theme: AuthColorTheme;
   isDarkMode: boolean;
-  onToggleTheme: () => void;
   onBack?: () => void;
   eyebrow: string;
   heading: string;
@@ -37,7 +36,6 @@ const SERIF_FONT = Platform.select({
 export function AuthLayout({
   theme,
   isDarkMode,
-  onToggleTheme,
   onBack,
   eyebrow,
   heading,
@@ -81,22 +79,6 @@ export function AuthLayout({
             </Text>
           </View>
         </View>
-
-        <Pressable
-          testID="auth-theme-toggle"
-          accessibilityRole="button"
-          accessibilityLabel={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
-          onPress={onToggleTheme}
-          style={[
-            styles.themeToggle,
-            {
-              backgroundColor: theme.iconButtonBg,
-              borderColor: theme.iconButtonBorder,
-            },
-          ]}
-        >
-          <Feather name={isDarkMode ? 'sun' : 'moon'} size={18} color={theme.iconColor} />
-        </Pressable>
       </View>
 
       <KeyboardAvoidingView
@@ -194,14 +176,6 @@ const styles = StyleSheet.create({
   brandSubtitle: {
     fontSize: 11,
     lineHeight: 14,
-  },
-  themeToggle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   scrollContent: {
     flexGrow: 1,

@@ -1,36 +1,22 @@
 import Feather from '@expo/vector-icons/Feather';
 import { StatusBar } from 'expo-status-bar';
-import {
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadingRoomArch } from '../components/splash/ReadingRoomArch';
 import { AppButton } from '../components/ui/AppButton';
-import { spacing, splashColors, typography } from '../theme';
+import { spacing, splashColors, typography, useAppTheme } from '../theme';
 
 export type SplashScreenProps = {
   onGetStarted: () => void;
-  onExploreAsGuest: () => void;
   colorSchemeOverride?: 'light' | 'dark';
 };
 
 /**
  * Chapterly welcome / splash screen supporting light and dark color schemes.
  */
-export function SplashScreen({
-  onGetStarted,
-  onExploreAsGuest,
-  colorSchemeOverride,
-}: SplashScreenProps) {
-  const systemScheme = useColorScheme();
-  const mode: 'light' | 'dark' =
-    colorSchemeOverride ?? (systemScheme === 'dark' ? 'dark' : 'light');
+export function SplashScreen({ onGetStarted, colorSchemeOverride }: SplashScreenProps) {
+  const { mode: appThemeMode } = useAppTheme();
+  const mode: 'light' | 'dark' = colorSchemeOverride ?? appThemeMode;
   const theme = splashColors[mode];
   const isLightMode = mode === 'light';
 
@@ -88,21 +74,6 @@ export function SplashScreen({
               ]}
               textStyle={[styles.primaryButtonText, { color: theme.primaryButtonText }]}
               rightIcon={<Feather name="arrow-right" size={18} color={theme.primaryButtonText} />}
-            />
-
-            <AppButton
-              testID="splash-guest-button"
-              title="Explore as a guest"
-              onPress={onExploreAsGuest}
-              style={[
-                styles.buttonBase,
-                styles.secondaryButton,
-                {
-                  backgroundColor: theme.secondaryButtonBg,
-                  borderColor: theme.secondaryButtonBorder,
-                },
-              ]}
-              textStyle={[styles.secondaryButtonText, { color: theme.secondaryButtonText }]}
             />
           </View>
         </View>

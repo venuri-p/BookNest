@@ -1,18 +1,13 @@
 import Feather from '@expo/vector-icons/Feather';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAppDispatch, useAppSelector } from '../../../app/hooks';
-import { authColors, spacing, typography } from '../../../theme';
+import { TopographicBackground } from '../../../components/ui/TopographicBackground';
+import { spacing, typography, useAppTheme } from '../../../theme';
+import { toggleAutoCacheOffline } from '../../books/booksSlice';
+import { useConnectivity } from '../../offline/useConnectivity';
 import { authApi } from '../api/authApi';
 import { setUnauthenticated } from '../authSlice';
 import { clearSession } from '../storage/authStorage';
@@ -35,14 +30,21 @@ export function ProfileScreen({
   onLoggedOut,
 }: ProfileScreenProps) {
   const dispatch = useAppDispatch();
+  const { theme, isDark, toggleTheme } = useAppTheme();
+  const { isOffline } = useConnectivity();
+
   const user = useAppSelector((state) => state.auth.user);
-  const systemScheme = useColorScheme();
-  const mode: 'light' | 'dark' = systemScheme === 'dark' ? 'dark' : 'light';
-  const theme = authColors[mode];
-  const isDarkMode = mode === 'dark';
+  const favouritesCount = useAppSelector((state) => state.favourites?.items?.length ?? 0);
+  const readingProgress = useAppSelector((state) => state.books?.readingProgress ?? {});
+  const downloadedCount = useAppSelector((state) => state.books?.downloadedIds?.length ?? 0);
+  const autoCacheOffline = useAppSelector((state) => state.books?.autoCacheOffline ?? true);
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+
+  const readingEntries = Object.values(readingProgress);
+  const readingCount = readingEntries.filter((e) => e.status === 'reading').length;
+  const completedCount = readingEntries.filter((e) => e.status === 'completed').length;
 
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest Reader';
   const handle = user ? `@${user.username}` : 'Browsing as guest';
@@ -67,69 +69,127 @@ export function ProfileScreen({
 
   return (
     <SafeAreaView edges={['top']} style={[styles.safeArea, { backgroundColor: theme.background }]}>
-      <StatusBar style={isDarkMode ? 'light' : 'dark'} />
+      <StatusBar style="light" />
+      <TopographicBackground />
 
-      {/* Top Header */}
-      <View style={[styles.header, { borderBottomColor: theme.headerBorder }]}>
-        <View style={styles.headerLeft}>
-          <View style={[styles.brandBadge, { backgroundColor: theme.brandBadgeBg }]}>
-            <Feather name="book-open" size={18} color={theme.brandBadgeIcon} />
-          </View>
+      {/* Green Header */}
+      <View style={[styles.header, { backgroundColor: theme.headerBg }]}>
+        <View style={styles.headerRow}>
           <View>
-            <Text style={[styles.brandTitle, { color: theme.brandTitle }]}>Chapterly</Text>
-            <Text style={[styles.brandSubtitle, { color: theme.brandSubtitle }]}>
-              Discover. Save. Read.
-            </Text>
+            <Text style={[styles.eyebrow, { color: theme.accent }]}>YOUR READING ROOM</Text>
+            <Text style={[styles.heading, { color: theme.headerText }]}>Profile</Text>
+          </View>
+
+          <View style={[styles.avatarSmall, { backgroundColor: theme.accent }]}>
+            <Text style={[styles.avatarSmallText, { color: theme.accentText }]}>{initial}</Text>
           </View>
         </View>
-
-        <View
-          style={[
-            styles.avatarSmall,
-            {
-              backgroundColor: theme.iconButtonBg,
-              borderColor: theme.iconColor,
-            },
-          ]}
-        >
-          <Text style={[styles.avatarSmallText, { color: theme.heading }]}>{initial}</Text>
-        </View>
+        <Text style={[styles.subtitle, { color: theme.headerSubtext }]}>
+          Settle in and customize your Chapterly experience.
+        </Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <View style={styles.eyebrowRow}>
-          <View style={[styles.eyebrowDash, { backgroundColor: theme.eyebrow }]} />
-          <Text style={[styles.eyebrowText, { color: theme.eyebrow }]}>YOUR READING ROOM</Text>
-        </View>
-
-        <Text style={[styles.heading, { color: theme.heading }]}>Profile</Text>
-        <Text style={[styles.subtitle, { color: theme.subtitle }]}>
-          Settle in and make yourself at home.
-        </Text>
-
         {/* User Info Card */}
         <View
           style={[
             styles.card,
             styles.userCard,
-            {
-              backgroundColor: theme.cardBg,
-              borderColor: theme.cardBorder,
-            },
+            { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
-          <View
-            style={[styles.avatarLarge, { backgroundColor: isDarkMode ? '#283B32' : '#E7ECE6' }]}
-          >
-            <Text style={[styles.avatarLargeText, { color: theme.heading }]}>{initial}</Text>
+          <View style={[styles.avatarLarge, { backgroundColor: theme.surfaceWarm }]}>
+            <Text style={[styles.avatarLargeText, { color: theme.accent }]}>{initial}</Text>
           </View>
 
           <View style={styles.userInfo}>
-            <Text style={[styles.userName, { color: theme.heading }]}>{displayName}</Text>
-            <Text style={[styles.userHandle, { color: theme.mutedText }]}>{handle}</Text>
+            <Text style={[styles.userName, { color: theme.text }]}>{displayName}</Text>
+            <Text style={[styles.userHandle, { color: theme.textSecondary }]}>{handle}</Text>
             {user?.email ? (
-              <Text style={[styles.userEmail, { color: theme.footnote }]}>{user.email}</Text>
+              <Text style={[styles.userEmail, { color: theme.textSecondary }]}>{user.email}</Text>
             ) : null}
+          </View>
+        </View>
+
+        {/* Reading Statistics Card */}
+        <View
+          style={[
+            styles.card,
+            styles.statsCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <Text style={[styles.cardSectionTitle, { color: theme.text }]}>Reading Statistics</Text>
+          <View style={styles.statsGrid}>
+            {[
+              { label: 'Saved', value: favouritesCount },
+              { label: 'Reading', value: readingCount },
+              { label: 'Completed', value: completedCount },
+              { label: 'Offline', value: downloadedCount },
+            ].map((stat) => (
+              <View
+                key={stat.label}
+                style={[styles.statBox, { backgroundColor: theme.surfaceWarm }]}
+              >
+                <Text style={[styles.statValue, { color: theme.accent }]}>{stat.value}</Text>
+                <Text style={[styles.statLabel, { color: theme.textSecondary }]}>{stat.label}</Text>
+              </View>
+            ))}
+          </View>
+        </View>
+
+        {/* Theme & Offline Preferences Card */}
+        <View
+          style={[
+            styles.card,
+            styles.menuCard,
+            { backgroundColor: theme.surface, borderColor: theme.border },
+          ]}
+        >
+          <View style={styles.menuRow}>
+            <View style={[styles.menuIconBox, { backgroundColor: theme.surfaceWarm }]}>
+              <Feather name={isDark ? 'moon' : 'sun'} size={18} color={theme.accent} />
+            </View>
+            <View style={styles.menuTextGroup}>
+              <Text style={[styles.menuTitle, { color: theme.text }]}>Dark Mode</Text>
+              <Text style={[styles.menuSubtitle, { color: theme.textSecondary }]}>
+                {isDark ? 'Forest night palette active' : 'Warm cream palette active'}
+              </Text>
+            </View>
+            <Switch
+              testID="profile-theme-switch"
+              value={isDark}
+              onValueChange={toggleTheme}
+              trackColor={{ false: theme.border, true: theme.accent }}
+              thumbColor={theme.surface}
+            />
+          </View>
+
+          <View style={[styles.menuDivider, { backgroundColor: theme.border }]} />
+
+          <View style={styles.menuRow}>
+            <View style={[styles.menuIconBox, { backgroundColor: theme.surfaceWarm }]}>
+              <Feather
+                name={isOffline ? 'wifi-off' : 'download-cloud'}
+                size={18}
+                color={theme.primary}
+              />
+            </View>
+            <View style={styles.menuTextGroup}>
+              <Text style={[styles.menuTitle, { color: theme.text }]}>Auto-cache Opened Books</Text>
+              <Text style={[styles.menuSubtitle, { color: theme.textSecondary }]}>
+                {isOffline ? 'Currently offline (cached mode)' : 'Synced for offline reading'}
+              </Text>
+            </View>
+            <Switch
+              testID="profile-offline-switch"
+              value={autoCacheOffline}
+              onValueChange={() => {
+                dispatch(toggleAutoCacheOffline());
+              }}
+              trackColor={{ false: theme.border, true: theme.primary }}
+              thumbColor={theme.surface}
+            />
           </View>
         </View>
 
@@ -138,10 +198,7 @@ export function ProfileScreen({
           style={[
             styles.card,
             styles.menuCard,
-            {
-              backgroundColor: theme.cardBg,
-              borderColor: theme.cardBorder,
-            },
+            { backgroundColor: theme.surface, borderColor: theme.border },
           ]}
         >
           <Pressable
@@ -150,21 +207,19 @@ export function ProfileScreen({
             onPress={onNavigateToHome}
             style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
           >
-            <View
-              style={[styles.menuIconBox, { backgroundColor: isDarkMode ? '#283B32' : '#EEF2EC' }]}
-            >
-              <Feather name="compass" size={18} color={theme.heading} />
+            <View style={[styles.menuIconBox, { backgroundColor: theme.surfaceMuted }]}>
+              <Feather name="compass" size={18} color={theme.primary} />
             </View>
             <View style={styles.menuTextGroup}>
-              <Text style={[styles.menuTitle, { color: theme.heading }]}>Discover Books</Text>
-              <Text style={[styles.menuSubtitle, { color: theme.mutedText }]}>
+              <Text style={[styles.menuTitle, { color: theme.text }]}>Discover Books</Text>
+              <Text style={[styles.menuSubtitle, { color: theme.textSecondary }]}>
                 Browse your reading feed
               </Text>
             </View>
-            <Feather name="chevron-right" size={18} color={theme.mutedText} />
+            <Feather name="chevron-right" size={18} color={theme.textSecondary} />
           </Pressable>
 
-          <View style={[styles.menuDivider, { backgroundColor: theme.divider }]} />
+          <View style={[styles.menuDivider, { backgroundColor: theme.border }]} />
 
           <Pressable
             testID="profile-favourites-row"
@@ -172,18 +227,16 @@ export function ProfileScreen({
             onPress={onNavigateToFavourites}
             style={({ pressed }) => [styles.menuRow, pressed && styles.pressed]}
           >
-            <View
-              style={[styles.menuIconBox, { backgroundColor: isDarkMode ? '#283B32' : '#EEF2EC' }]}
-            >
-              <Feather name="bookmark" size={18} color={theme.heading} />
+            <View style={[styles.menuIconBox, { backgroundColor: theme.surfaceMuted }]}>
+              <Feather name="bookmark" size={18} color={theme.primary} />
             </View>
             <View style={styles.menuTextGroup}>
-              <Text style={[styles.menuTitle, { color: theme.heading }]}>Favourites</Text>
-              <Text style={[styles.menuSubtitle, { color: theme.mutedText }]}>
-                View your saved books
+              <Text style={[styles.menuTitle, { color: theme.text }]}>My Library</Text>
+              <Text style={[styles.menuSubtitle, { color: theme.textSecondary }]}>
+                View saved, reading & offline books
               </Text>
             </View>
-            <Feather name="chevron-right" size={18} color={theme.mutedText} />
+            <Feather name="chevron-right" size={18} color={theme.textSecondary} />
           </Pressable>
         </View>
 
@@ -202,10 +255,7 @@ export function ProfileScreen({
           style={({ pressed }) => [
             styles.card,
             styles.logoutButton,
-            {
-              backgroundColor: theme.cardBg,
-              borderColor: theme.cardBorder,
-            },
+            { backgroundColor: theme.surface, borderColor: theme.border },
             pressed && styles.pressed,
             isLoggingOut && styles.disabled,
           ]}
@@ -225,78 +275,47 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm + 4,
-    borderBottomWidth: 1,
   },
-  headerLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  brandBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginRight: spacing.sm + 2,
-  },
-  brandTitle: {
-    fontFamily: SERIF_FONT,
-    fontSize: 19,
-    fontWeight: '700',
-    lineHeight: 22,
-  },
-  brandSubtitle: {
+  eyebrow: {
     fontSize: 11,
-    lineHeight: 14,
+    fontWeight: '700',
+    letterSpacing: 1.5,
+    marginBottom: 4,
+  },
+  heading: {
+    fontFamily: SERIF_FONT,
+    fontSize: 30,
+    fontWeight: '700',
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: typography.caption,
   },
   avatarSmall: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    borderWidth: 1.5,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
     alignItems: 'center',
     justifyContent: 'center',
   },
   avatarSmallText: {
     fontFamily: SERIF_FONT,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: '700',
   },
   scrollContent: {
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.lg,
+    padding: spacing.lg,
     paddingBottom: spacing.xxl,
-  },
-  eyebrowRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
-  eyebrowDash: {
-    width: 18,
-    height: 1.5,
-    marginRight: spacing.sm,
-  },
-  eyebrowText: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.6,
-  },
-  heading: {
-    fontFamily: SERIF_FONT,
-    fontSize: 34,
-    lineHeight: 40,
-    fontWeight: '700',
-  },
-  subtitle: {
-    marginTop: spacing.xs,
-    marginBottom: spacing.lg,
-    fontSize: typography.caption,
   },
   card: {
     borderRadius: 18,
@@ -337,6 +356,35 @@ const styles = StyleSheet.create({
     marginTop: 2,
     fontSize: typography.small,
   },
+  statsCard: {
+    padding: spacing.lg,
+  },
+  cardSectionTitle: {
+    fontFamily: SERIF_FONT,
+    fontSize: 18,
+    fontWeight: '700',
+    marginBottom: spacing.md,
+  },
+  statsGrid: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  statBox: {
+    flex: 1,
+    borderRadius: 12,
+    paddingVertical: spacing.sm + 4,
+    alignItems: 'center',
+  },
+  statValue: {
+    fontSize: 20,
+    fontWeight: '700',
+  },
+  statLabel: {
+    marginTop: 2,
+    fontSize: 11,
+    fontWeight: '600',
+  },
   menuCard: {
     overflow: 'hidden',
   },
@@ -356,6 +404,7 @@ const styles = StyleSheet.create({
   },
   menuTextGroup: {
     flex: 1,
+    paddingRight: spacing.sm,
   },
   menuTitle: {
     fontSize: typography.body - 1,

@@ -2,20 +2,13 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '../../../components/ui/AppButton';
-import { authColors, spacing, typography } from '../../../theme';
+import { authColors, spacing, typography, useAppTheme } from '../../../theme';
 import { useRegisterMutation } from '../api/authApi';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
+import { isLocalUsernameTaken, saveRegisteredUser } from '../storage/authStorage';
 import {
   getAuthErrorMessage,
   registerSchema,
@@ -25,26 +18,11 @@ import {
 type RegisterScreenProps = {
   onNavigateToLogin: () => void;
   onBack?: () => void;
-  colorScheme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
 };
 
-export function RegisterScreen({
-  onNavigateToLogin,
-  onBack,
-  colorScheme,
-  onToggleTheme,
-}: RegisterScreenProps) {
-  const systemScheme = useColorScheme();
-  const [localScheme, setLocalScheme] = useState<'light' | 'dark'>(
-    systemScheme === 'dark' ? 'dark' : 'light',
-  );
-  const mode = colorScheme ?? localScheme;
+export function RegisterScreen({ onNavigateToLogin, onBack }: RegisterScreenProps) {
+  const { mode, isDark: isDarkMode } = useAppTheme();
   const theme = authColors[mode];
-  const isDarkMode = mode === 'dark';
-
-  const handleToggleTheme =
-    onToggleTheme ?? (() => setLocalScheme((prev) => (prev === 'dark' ? 'light' : 'dark')));
 
   const [registerUser, { isLoading }] = useRegisterMutation();
   const [authError, setAuthError] = useState<string | null>(null);
@@ -71,7 +49,12 @@ export function RegisterScreen({
     const lastName = nameParts.slice(1).join(' ') || firstName;
 
     try {
-      await registerUser({
+      if (await isLocalUsernameTaken(values.username)) {
+        setAuthError('That username is already registered.');
+        return;
+      }
+
+      const response = await registerUser({
         firstName,
         lastName,
         username: values.username,
@@ -79,9 +62,18 @@ export function RegisterScreen({
         password: values.password,
       }).unwrap();
 
+      await saveRegisteredUser({
+        id: response.id,
+        firstName,
+        lastName,
+        username: values.username,
+        email: values.email,
+        password: values.password,
+      });
+
       Alert.alert(
-        'Registration Simulated',
-        'Account creation is simulated in this prototype and is not persisted on the server. Please log in using sample credentials.',
+        'Account Created',
+        'Your account has been saved locally. You can now log in with your username and password.',
         [{ text: 'Go to Log in', onPress: onNavigateToLogin }],
       );
     } catch (error) {
@@ -93,7 +85,6 @@ export function RegisterScreen({
     <AuthLayout
       theme={theme}
       isDarkMode={isDarkMode}
-      onToggleTheme={handleToggleTheme}
       onBack={onBack}
       eyebrow="JOIN CHAPTERLY"
       heading={'Start your reading\njourney.'}
@@ -230,10 +221,6 @@ export function RegisterScreen({
           <Text style={[styles.linkText, { color: theme.linkText }]}>Log in</Text>
         </Pressable>
       </View>
-
-      <Text style={[styles.footnote, { color: theme.footnote }]}>
-        This is a prototype. Use sample credentials.
-      </Text>
     </AuthLayout>
   );
 }
@@ -270,10 +257,5 @@ const styles = StyleSheet.create({
   linkText: {
     fontSize: typography.caption,
     fontWeight: '700',
-  },
-  footnote: {
-    marginTop: spacing.lg,
-    fontSize: typography.small,
-    textAlign: 'center',
   },
 });

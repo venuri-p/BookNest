@@ -1,31 +1,24 @@
-import {
-  View,
-  Text,
-  StyleSheet,
-} from 'react-native';
-
 import { Feather } from '@expo/vector-icons';
+import { StyleSheet, Text, View } from 'react-native';
 
+import { useAppTheme } from '../../../theme';
 import { useConnectivity } from '../useConnectivity';
 
 export default function OfflineBanner() {
   const { isOffline } = useConnectivity();
+  const { theme } = useAppTheme();
 
   if (!isOffline) return null;
 
   return (
     <View
-      style={styles.container}
+      style={[styles.container, { backgroundColor: theme.warningBg }]}
       accessibilityLiveRegion="polite"
     >
-      <Feather
-        name="wifi-off"
-        size={18}
-        color="#92400e"
-      />
+      <Feather name="wifi-off" size={16} color={theme.warningText} />
 
-      <Text style={styles.text}>
-        You're offline. Showing saved data.
+      <Text style={[styles.text, { color: theme.warningText }]}>
+        You&apos;re offline. Showing saved books and reading progress.
       </Text>
     </View>
   );
@@ -35,14 +28,14 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
     gap: 8,
-    backgroundColor: '#fef3c7',
   },
 
   text: {
-    color: '#92400e',
-    fontSize: 13,
+    fontSize: 12,
+    fontWeight: '500',
     flex: 1,
   },
 });

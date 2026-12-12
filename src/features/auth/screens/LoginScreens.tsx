@@ -2,41 +2,26 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch } from '../../../app/hooks';
 import { AppButton } from '../../../components/ui/AppButton';
-import { authColors, spacing, typography } from '../../../theme';
+import { authColors, spacing, typography, useAppTheme } from '../../../theme';
 import { useLoginMutation } from '../api/authApi';
 import { setCredentials } from '../authSlice';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
-import { saveSession } from '../storage/authStorage';
+import { createLocalSession, findRegisteredUser, saveSession } from '../storage/authStorage';
 import { getAuthErrorMessage, loginSchema, type LoginFormValues } from '../validation/authSchemas';
 
 type LoginScreenProps = {
   onNavigateToRegister: () => void;
   onBack?: () => void;
-  colorScheme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
 };
 
-export function LoginScreen({
-  onNavigateToRegister,
-  onBack,
-  colorScheme,
-  onToggleTheme,
-}: LoginScreenProps) {
+export function LoginScreen({ onNavigateToRegister, onBack }: LoginScreenProps) {
   const dispatch = useAppDispatch();
-  const systemScheme = useColorScheme();
-  const [localScheme, setLocalScheme] = useState<'light' | 'dark'>(
-    systemScheme === 'dark' ? 'dark' : 'light',
-  );
-  const mode = colorScheme ?? localScheme;
+  const { mode, isDark: isDarkMode } = useAppTheme();
   const theme = authColors[mode];
-  const isDarkMode = mode === 'dark';
-
-  const handleToggleTheme =
-    onToggleTheme ?? (() => setLocalScheme((prev) => (prev === 'dark' ? 'light' : 'dark')));
 
   const [login, { isLoading }] = useLoginMutation();
   const [authError, setAuthError] = useState<string | null>(null);
@@ -56,6 +41,13 @@ export function LoginScreen({
   async function submitCredentials(values: LoginFormValues) {
     setAuthError(null);
     try {
+      const localUser = await findRegisteredUser(values.username, values.password);
+      if (localUser) {
+        await saveSession(createLocalSession(localUser.id));
+        dispatch(setCredentials(localUser));
+        return;
+      }
+
       const response = await login(values).unwrap();
       await saveSession({
         accessToken: response.accessToken,
@@ -76,18 +68,10 @@ export function LoginScreen({
     }
   }
 
-  async function handleDemoLogin() {
-    await submitCredentials({
-      username: 'emilys',
-      password: 'emilyspass',
-    });
-  }
-
   return (
     <AuthLayout
       theme={theme}
       isDarkMode={isDarkMode}
-      onToggleTheme={handleToggleTheme}
       onBack={onBack}
       eyebrow="HELLO, READER"
       heading="Welcome back."
@@ -170,19 +154,21 @@ export function LoginScreen({
 
       <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
-      <Pressable
-        testID="demo-reader-button"
-        accessibilityRole="button"
-        onPress={handleDemoLogin}
-        disabled={isLoading}
-        style={({ pressed }) => [styles.demoButton, pressed && styles.pressed]}
+      <View
+        testID="sample-credentials-box"
+        style={[
+          styles.credentialsBox,
+          { backgroundColor: theme.inputBg, borderColor: theme.inputBorder },
+        ]}
       >
-        <Text style={[styles.demoText, { color: theme.demoText }]}>Continue as demo reader</Text>
-      </Pressable>
-
-      <Text style={[styles.footnote, { color: theme.footnote }]}>
-        This is a prototype. Use sample credentials.
-      </Text>
+        <Text style={[styles.credentialsText, { color: theme.mutedText }]}>
+          Username: <Text style={[styles.credentialsValue, { color: theme.linkText }]}>emilys</Text>
+        </Text>
+        <Text style={[styles.credentialsText, { color: theme.mutedText }]}>
+          Password:{' '}
+          <Text style={[styles.credentialsValue, { color: theme.linkText }]}>emilyspass</Text>
+        </Text>
+      </View>
     </AuthLayout>
   );
 }
@@ -224,20 +210,18 @@ const styles = StyleSheet.create({
     height: 1,
     marginVertical: spacing.md + 2,
   },
-  demoButton: {
+  credentialsBox: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    gap: spacing.xs,
     alignItems: 'center',
-    paddingVertical: spacing.xs + 2,
   },
-  pressed: {
-    opacity: 0.7,
+  credentialsText: {
+    fontSize: typography.caption - 1,
   },
-  demoText: {
-    fontSize: typography.caption,
-    fontWeight: '600',
-  },
-  footnote: {
-    marginTop: spacing.md,
-    fontSize: typography.small,
-    textAlign: 'center',
+  credentialsValue: {
+    fontWeight: '700',
   },
 });

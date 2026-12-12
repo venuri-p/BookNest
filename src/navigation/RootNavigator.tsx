@@ -6,14 +6,15 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { AppButton } from '../components/ui/AppButton';
 import { retrySessionCheck, setUnauthenticated } from '../features/auth/authSlice';
 import { SplashScreen } from '../screens/SplashScreen';
-import { authColors, colors, spacing, typography } from '../theme';
+import { authColors, colors, spacing, typography, useAppTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
-type EntryMode = 'splash' | 'auth' | 'guest';
+type EntryMode = 'splash' | 'auth';
 
 export function RootNavigator() {
   const dispatch = useAppDispatch();
+  const { mode } = useAppTheme();
   const status = useAppSelector((state) => state.auth.status);
   const [entryMode, setEntryMode] = useState<EntryMode>('splash');
 
@@ -26,7 +27,7 @@ export function RootNavigator() {
   }
 
   if (status === 'offline') {
-    const theme = authColors.light;
+    const theme = authColors[mode];
     return (
       <View style={[styles.offlineContainer, { backgroundColor: theme.background }]}>
         <Text style={[styles.offlineTitle, { color: theme.heading }]}>Connection issue</Text>
@@ -61,17 +62,12 @@ export function RootNavigator() {
   }
 
   if (status === 'unauthenticated' && entryMode === 'splash') {
-    return (
-      <SplashScreen
-        onGetStarted={() => setEntryMode('auth')}
-        onExploreAsGuest={() => setEntryMode('guest')}
-      />
-    );
+    return <SplashScreen onGetStarted={() => setEntryMode('auth')} />;
   }
 
   return (
     <NavigationContainer>
-      {status === 'authenticated' || entryMode === 'guest' ? (
+      {status === 'authenticated' ? (
         <MainTabNavigator onLoggedOut={() => setEntryMode('auth')} />
       ) : (
         <AuthNavigator onBackToSplash={() => setEntryMode('splash')} />

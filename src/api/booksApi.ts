@@ -22,7 +22,8 @@ export const booksApi = createApi({
         params: {
           q: searchTerm && searchTerm.trim().length > 0 ? searchTerm.trim() : 'subject:fiction',
           limit: 20,
-          fields: 'key,title,author_name,cover_i,first_publish_year',
+          fields:
+            'key,title,author_name,author_key,cover_i,first_publish_year,number_of_pages_median,ratings_average',
         },
       }),
 
@@ -31,8 +32,11 @@ export const booksApi = createApi({
           id: book.key.split('/').pop()!,
           title: book.title,
           authors: book.author_name ?? [],
+          authorKeys: book.author_key,
           coverId: book.cover_i,
           firstPublishYear: book.first_publish_year,
+          pageCount: book.number_of_pages_median,
+          rating: book.ratings_average,
         })),
     }),
 
