@@ -1,8 +1,8 @@
 import Feather from '@expo/vector-icons/Feather';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
-import { PlaceholderScreen } from '../components/ui/PlaceholderScreen';
 import { ProfileScreen } from '../features/auth/screens/ProfileScreen';
+import { FavouriteScreen } from '../features/favourites/screens/FavouriteScreen';
 import { colors } from '../theme';
 import { HomeNavigator } from './HomeNavigator';
 import type { MainTabParamList } from './types';
@@ -13,9 +13,9 @@ type MainTabNavigatorProps = {
   onLoggedOut?: () => void;
 };
 
-const TAB_ICONS: Record<keyof MainTabParamList, 'home' | 'heart' | 'user'> = {
+const TAB_ICONS: Record<keyof MainTabParamList, 'home' | 'bookmark' | 'user'> = {
   HomeTab: 'home',
-  Favourites: 'heart',
+  Favourites: 'bookmark',
   Profile: 'user',
 };
 
@@ -31,8 +31,15 @@ export function MainTabNavigator({ onLoggedOut = () => {} }: MainTabNavigatorPro
       })}
     >
       <Tab.Screen name="HomeTab" component={HomeNavigator} options={{ title: 'Home' }} />
-      <Tab.Screen name="Favourites" options={{ title: 'Favourites' }}>
-        {() => <PlaceholderScreen title="Favourites Screen" />}
+      <Tab.Screen name="Favourites" options={{ title: 'My Library' }}>
+        {({ navigation }) => (
+          <FavouriteScreen
+            onSelectBook={(bookId) =>
+              navigation.navigate('HomeTab', { screen: 'BookDetails', params: { bookId } })
+            }
+            onExploreBooks={() => navigation.navigate('HomeTab')}
+          />
+        )}
       </Tab.Screen>
       <Tab.Screen name="Profile" options={{ title: 'Profile' }}>
         {({ navigation }) => (
