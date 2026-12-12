@@ -104,8 +104,8 @@ export function LoginScreen({
         name="username"
         render={({ field: { onChange, onBlur, value } }) => (
           <AuthInput
-            label="Email or username"
-            placeholder="you@example.com"
+            label="Username"
+            placeholder="Enter your username"
             autoCapitalize="none"
             autoCorrect={false}
             returnKeyType="next"

@@ -42,6 +42,7 @@ export function ProfileScreen({
   const isDarkMode = mode === 'dark';
 
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState<string | null>(null);
 
   const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : 'Guest Reader';
   const handle = user ? `@${user.username}` : 'Browsing as guest';
@@ -50,13 +51,16 @@ export function ProfileScreen({
   async function handleLogout() {
     if (isLoggingOut) return;
     setIsLoggingOut(true);
+    setLogoutError(null);
 
     try {
       await clearSession();
-    } finally {
       dispatch(authApi.util.resetApiState());
       dispatch(setUnauthenticated());
       onLoggedOut();
+    } catch {
+      setLogoutError('Could not clear your session. Please try again.');
+    } finally {
       setIsLoggingOut(false);
     }
   }
@@ -182,6 +186,12 @@ export function ProfileScreen({
             <Feather name="chevron-right" size={18} color={theme.mutedText} />
           </Pressable>
         </View>
+
+        {logoutError ? (
+          <View style={[styles.errorBanner, { backgroundColor: theme.errorBg }]}>
+            <Text style={[styles.errorBannerText, { color: theme.error }]}>{logoutError}</Text>
+          </View>
+        ) : null}
 
         {/* Log out Button Card */}
         <Pressable
@@ -368,6 +378,17 @@ const styles = StyleSheet.create({
   logoutText: {
     fontSize: typography.body - 1,
     fontWeight: '600',
+  },
+  errorBanner: {
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    marginBottom: spacing.md,
+  },
+  errorBannerText: {
+    fontSize: 13,
+    fontWeight: '500',
+    textAlign: 'center',
   },
   pressed: {
     opacity: 0.75,

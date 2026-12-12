@@ -72,4 +72,43 @@ describe('ProfileScreen', () => {
     expect(store.getState().auth.user).toBeNull();
     expect(onLoggedOut).toHaveBeenCalledTimes(1);
   });
+
+  test('does not log out when clearSession fails', async () => {
+    const store = createTestStore();
+    store.dispatch(
+      setCredentials({
+        id: 1,
+        username: 'emilys',
+        email: 'emily@example.com',
+        firstName: 'Emily',
+        lastName: 'Johnson',
+      }),
+    );
+
+    jest.spyOn(authStorage, 'clearSession').mockRejectedValue(new Error('Storage failure'));
+    const dispatchSpy = jest.spyOn(store, 'dispatch');
+    const onLoggedOut = jest.fn();
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <Provider store={store}>
+          <SafeAreaProvider initialMetrics={TEST_METRICS}>
+            <ProfileScreen onLoggedOut={onLoggedOut} />
+          </SafeAreaProvider>
+        </Provider>,
+      );
+    });
+
+    const logoutBtn = renderer.root.findByProps({ testID: 'profile-logout-button' });
+    await ReactTestRenderer.act(async () => {
+      await logoutBtn.props.onPress();
+    });
+
+    const json = JSON.stringify(renderer.toJSON());
+    expect(json).toContain('Could not clear your session. Please try again.');
+    expect(dispatchSpy).not.toHaveBeenCalledWith(authApi.util.resetApiState());
+    expect(store.getState().auth.status).toBe('authenticated');
+    expect(onLoggedOut).not.toHaveBeenCalled();
+  });
 });
