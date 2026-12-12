@@ -13,6 +13,109 @@ export const colors = {
   success: '#16A34A',
 };
 
+export const authColors: Record<'light' | 'dark', AuthColorTheme> = {
+  light: {
+    background: '#F6F3EC',
+    headerBorder: '#E8E3D8',
+    iconButtonBg: '#FDFCF9',
+    iconButtonBorder: '#E5E0D5',
+    iconColor: '#1F3229',
+    brandBadgeBg: '#C07D53',
+    brandBadgeIcon: '#1F3229',
+    brandTitle: '#1F3229',
+    brandSubtitle: '#6C726C',
+    cardBg: '#FDFCF9',
+    cardBorder: '#EAE5DA',
+    bannerBg: '#23372E',
+    bannerText: '#FFFFFF',
+    bannerAccent: '#D5B08B',
+    eyebrow: '#9E6342',
+    heading: '#1F3229',
+    subtitle: '#6C726C',
+    label: '#1F3229',
+    inputBg: '#FDFCF9',
+    inputBorder: '#E2DFD7',
+    inputText: '#1F3229',
+    placeholder: '#8A8E88',
+    primaryButtonBg: '#24362D',
+    primaryButtonText: '#FFFFFF',
+    divider: '#ECE8DF',
+    mutedText: '#6C726C',
+    linkText: '#1F3229',
+    demoText: '#55605A',
+    footnote: '#7E837D',
+    error: '#DC2626',
+    errorBg: '#FEF2F2',
+  },
+  dark: {
+    background: '#18221C',
+    headerBorder: '#28372E',
+    iconButtonBg: '#202D26',
+    iconButtonBorder: '#324239',
+    iconColor: '#B4C8B4',
+    brandBadgeBg: '#C07D53',
+    brandBadgeIcon: '#18221C',
+    brandTitle: '#ADC2AE',
+    brandSubtitle: '#A9B6AA',
+    cardBg: '#1F2C24',
+    cardBorder: '#324239',
+    bannerBg: '#283B32',
+    bannerText: '#F6F3EC',
+    bannerAccent: '#D5B08B',
+    eyebrow: '#C6926C',
+    heading: '#ADC2AE',
+    subtitle: '#A9B6AA',
+    label: '#D4E0D5',
+    inputBg: '#18221C',
+    inputBorder: '#324239',
+    inputText: '#F6F3EC',
+    placeholder: '#7C8B7F',
+    primaryButtonBg: '#B4C8B4',
+    primaryButtonText: '#18221C',
+    divider: '#2E3E34',
+    mutedText: '#A9B6AA',
+    linkText: '#B4C8B4',
+    demoText: '#B4C8B4',
+    footnote: '#849387',
+    error: '#F87171',
+    errorBg: 'rgba(220, 38, 38, 0.14)',
+  },
+};
+
+export type AuthColorTheme = {
+  background: string;
+  headerBorder: string;
+  iconButtonBg: string;
+  iconButtonBorder: string;
+  iconColor: string;
+  brandBadgeBg: string;
+  brandBadgeIcon: string;
+  brandTitle: string;
+  brandSubtitle: string;
+  cardBg: string;
+  cardBorder: string;
+  bannerBg: string;
+  bannerText: string;
+  bannerAccent: string;
+  eyebrow: string;
+  heading: string;
+  subtitle: string;
+  label: string;
+  inputBg: string;
+  inputBorder: string;
+  inputText: string;
+  placeholder: string;
+  primaryButtonBg: string;
+  primaryButtonText: string;
+  divider: string;
+  mutedText: string;
+  linkText: string;
+  demoText: string;
+  footnote: string;
+  error: string;
+  errorBg: string;
+};
+
 export type SplashColorTheme = {
   background: string;
   archBackground: string;
