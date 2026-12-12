@@ -72,7 +72,7 @@ export function RootNavigator() {
   return (
     <NavigationContainer>
       {status === 'authenticated' || entryMode === 'guest' ? (
-        <MainTabNavigator />
+        <MainTabNavigator onLoggedOut={() => setEntryMode('auth')} />
       ) : (
         <AuthNavigator onBackToSplash={() => setEntryMode('splash')} />
       )}
