@@ -1,7 +1,4 @@
-import {
-  createApi,
-  fetchBaseQuery,
-} from '@reduxjs/toolkit/query/react';
+import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 import type {
   Book,
@@ -19,20 +16,17 @@ export const booksApi = createApi({
   }),
 
   endpoints: (builder) => ({
-    getBooks: builder.query<Book[], void>({
-      query: () => ({
+    getBooks: builder.query<Book[], string | void>({
+      query: (searchTerm) => ({
         url: '/search.json',
         params: {
-          q: 'subject:fiction',
+          q: searchTerm && searchTerm.trim().length > 0 ? searchTerm.trim() : 'subject:fiction',
           limit: 20,
-          fields:
-            'key,title,author_name,cover_i,first_publish_year',
+          fields: 'key,title,author_name,cover_i,first_publish_year',
         },
       }),
 
-      transformResponse: (
-        response: OpenLibrarySearchResponse,
-      ) =>
+      transformResponse: (response: OpenLibrarySearchResponse) =>
         response.docs.map((book) => ({
           id: book.key.split('/').pop()!,
           title: book.title,
@@ -45,21 +39,16 @@ export const booksApi = createApi({
     getBookDetails: builder.query<BookDetails, string>({
       query: (id) => `/works/${id}.json`,
 
-      transformResponse: (
-        response: OpenLibraryWorkResponse,
-      ) => ({
+      transformResponse: (response: OpenLibraryWorkResponse) => ({
         id: response.key.split('/').pop()!,
         title: response.title,
 
         description:
           typeof response.description === 'string'
             ? response.description
-            : response.description?.value ??
-              'No description available.',
+            : (response.description?.value ?? 'No description available.'),
 
-        coverId: response.covers?.find(
-          (cover) => cover > 0,
-        ),
+        coverId: response.covers?.find((cover) => cover > 0),
 
         subjects: response.subjects ?? [],
       }),
@@ -67,7 +56,4 @@ export const booksApi = createApi({
   }),
 });
 
-export const {
-  useGetBooksQuery,
-  useGetBookDetailsQuery,
-} = booksApi;
+export const { useGetBooksQuery, useGetBookDetailsQuery } = booksApi;
