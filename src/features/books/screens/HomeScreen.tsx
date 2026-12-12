@@ -8,6 +8,7 @@ import {
   Platform,
   Pressable,
   RefreshControl,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -23,7 +24,26 @@ import OfflineBanner from '../../offline/components/OfflineBanner';
 import { useConnectivity } from '../../offline/useConnectivity';
 import type { Book } from '../books.types';
 import { setBooks } from '../booksSlice';
-import { BookCard, getCoverUrl } from '../components/BookCard';
+import { getCoverUrl } from '../components/BookCard';
+import { BookGridCard } from '../components/BookGridCard';
+
+type GenreFilter = {
+  id: string;
+  label: string;
+  query: string;
+};
+
+const GENRE_FILTERS: GenreFilter[] = [
+  { id: 'all', label: 'All books', query: 'subject:fiction' },
+  { id: 'fiction', label: 'Fiction', query: 'subject:fiction' },
+  { id: 'fantasy', label: 'Fantasy', query: 'subject:fantasy' },
+  { id: 'mystery', label: 'Mystery', query: 'subject:mystery' },
+  { id: 'memoir', label: 'Memoir', query: 'subject:biography' },
+  { id: 'romance', label: 'Romance', query: 'subject:romance' },
+  { id: 'scifi', label: 'Sci-Fi', query: 'subject:science_fiction' },
+];
+
+const CARD_BACKDROPS = ['#EAECE8', '#EDE3DF', '#EDEAE1', '#E6EAEB'];
 
 type HomeScreenProps = {
   onSelectBook: (bookId: string) => void;
@@ -53,6 +73,7 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
 
   const [searchInput, setSearchInput] = useState('');
   const [debouncedQuery, setDebouncedQuery] = useState('');
+  const [selectedGenre, setSelectedGenre] = useState<GenreFilter>(GENRE_FILTERS[0]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -62,16 +83,18 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
-  const { data, isLoading, isFetching, isError, refetch } = useGetBooksQuery(
-    debouncedQuery || undefined,
-    { skip: isOffline },
-  );
+  const activeQuery =
+    debouncedQuery || (selectedGenre.id === 'all' ? undefined : selectedGenre.query);
+
+  const { data, isLoading, isFetching, isError, refetch } = useGetBooksQuery(activeQuery, {
+    skip: isOffline,
+  });
 
   useEffect(() => {
-    if (data && data.length > 0 && !debouncedQuery) {
+    if (data && data.length > 0 && !debouncedQuery && selectedGenre.id === 'all') {
       dispatch(setBooks(data));
     }
-  }, [data, debouncedQuery, dispatch]);
+  }, [data, debouncedQuery, dispatch, selectedGenre.id]);
 
   const books = useMemo<Book[]>(() => {
     if (!isOffline && data) {
@@ -297,14 +320,71 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
           </View>
         ) : null}
 
+        {/* Browse by genre */}
+        <Text style={[styles.shelfSectionTitle, { color: theme.heading }]}>Browse by genre</Text>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.genreRow}
+        >
+          {GENRE_FILTERS.map((genre) => {
+            const isSelected = genre.id === selectedGenre.id;
+            return (
+              <Pressable
+                key={genre.id}
+                testID={`genre-pill-${genre.id}`}
+                accessibilityRole="button"
+                onPress={() => setSelectedGenre(genre)}
+                style={[
+                  styles.genrePill,
+                  {
+                    backgroundColor: isSelected ? theme.primaryButtonBg : theme.cardBg,
+                    borderColor: isSelected ? theme.primaryButtonBg : theme.cardBorder,
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.genrePillText,
+                    { color: isSelected ? theme.primaryButtonText : theme.heading },
+                  ]}
+                >
+                  {genre.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </ScrollView>
+
+        {/* Recommended for you */}
         {remainingBooks.length > 0 ? (
-          <View style={styles.sectionHeader}>
-            <Text style={[styles.sectionEyebrow, { color: theme.eyebrow }]}>
-              MORE FROM THE SHELVES
-            </Text>
-            <Text style={[styles.sectionCount, { color: theme.footnote }]}>
-              {remainingBooks.length} titles
-            </Text>
+          <View style={styles.recommendedHeader}>
+            <View style={styles.recommendedTextGroup}>
+              <Text style={[styles.shelfSectionTitle, { color: theme.heading }]}>
+                Recommended for you
+              </Text>
+              <Text style={[styles.recommendedSubtitle, { color: theme.subtitle }]}>
+                Handpicked stories worth making time for.
+              </Text>
+            </View>
+
+            <Pressable
+              testID="shelves-refresh-button"
+              accessibilityRole="button"
+              accessibilityLabel="Refresh recommendations"
+              onPress={() => {
+                if (!isOffline) void refetch();
+              }}
+              style={[
+                styles.refreshButton,
+                {
+                  backgroundColor: theme.cardBg,
+                  borderColor: theme.cardBorder,
+                },
+              ]}
+            >
+              <Feather name="refresh-cw" size={17} color={theme.heading} />
+            </Pressable>
           </View>
         ) : null}
       </View>
@@ -347,6 +427,8 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
       <FlatList
         data={remainingBooks}
         keyExtractor={(item) => item.id}
+        numColumns={2}
+        columnWrapperStyle={styles.gridRow}
         ListHeaderComponent={renderHeader}
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
@@ -359,9 +441,11 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
             tintColor={theme.primaryButtonBg}
           />
         }
-        renderItem={({ item }) => (
-          <BookCard
+        renderItem={({ item, index }) => (
+          <BookGridCard
             book={item}
+            genreLabel={selectedGenre.id === 'all' ? 'Fiction' : selectedGenre.label}
+            backdropColor={CARD_BACKDROPS[index % CARD_BACKDROPS.length]}
             isFavourite={favouriteIds.has(item.id)}
             onPress={() => onSelectBook(item.id)}
             onToggleFavourite={() => dispatch(toggleFavourite(item))}
@@ -583,18 +667,50 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  sectionHeader: {
+  gridRow: {
+    gap: spacing.md,
+  },
+  shelfSectionTitle: {
+    fontFamily: SERIF_FONT,
+    fontSize: 25,
+    lineHeight: 30,
+    fontWeight: '700',
+  },
+  genreRow: {
+    gap: spacing.sm,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
+  },
+  genrePill: {
+    paddingHorizontal: spacing.md + 2,
+    paddingVertical: spacing.sm + 2,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  genrePillText: {
+    fontSize: typography.caption,
+    fontWeight: '600',
+  },
+  recommendedHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     marginBottom: spacing.md,
+    gap: spacing.md,
   },
-  sectionEyebrow: {
-    fontSize: 11,
-    fontWeight: '700',
-    letterSpacing: 1.5,
+  recommendedTextGroup: {
+    flex: 1,
   },
-  sectionCount: {
-    fontSize: typography.small,
+  recommendedSubtitle: {
+    marginTop: spacing.xs,
+    fontSize: typography.caption,
+  },
+  refreshButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

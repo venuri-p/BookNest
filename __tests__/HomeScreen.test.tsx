@@ -79,15 +79,28 @@ describe('Book Discovery & Details', () => {
       .flat()
       .join(' ');
     expect(textContent).toContain('FEATURED READ');
+    expect(textContent).toContain('Browse by genre');
+    expect(textContent).toContain('Recommended for you');
     expect(textContent).toContain('Pride and Prejudice');
     expect(textContent).toContain('The Hobbit');
+
+    const gridFavButton = renderer.root.findByProps({ testID: 'book-grid-fav-OL456W' });
+    await ReactTestRenderer.act(async () => {
+      gridFavButton.props.onPress();
+    });
+    expect(store.getState().favourites.items.some((b) => b.id === 'OL456W')).toBe(true);
+
+    const fantasyPill = renderer.root.findByProps({ testID: 'genre-pill-fantasy' });
+    await ReactTestRenderer.act(async () => {
+      fantasyPill.props.onPress();
+    });
 
     const favButton = renderer.root.findByProps({ testID: 'featured-bookmark-button' });
     await ReactTestRenderer.act(async () => {
       favButton.props.onPress();
     });
-    expect(store.getState().favourites.items).toHaveLength(1);
-    expect(store.getState().favourites.items[0].id).toBe('OL123W');
+    expect(store.getState().favourites.items).toHaveLength(2);
+    expect(store.getState().favourites.items.some((b) => b.id === 'OL123W')).toBe(true);
 
     const exploreButton = renderer.root.findByProps({ testID: 'featured-explore-button' });
     await ReactTestRenderer.act(async () => {
