@@ -23,7 +23,7 @@ import { toggleFavourite } from '../../favourites/favouriteSlice';
 import OfflineBanner from '../../offline/components/OfflineBanner';
 import { useConnectivity } from '../../offline/useConnectivity';
 import type { Book } from '../books.types';
-import { setBooks } from '../booksSlice';
+import { cacheQueryBooks, setBooks } from '../booksSlice';
 import { getCoverUrl } from '../components/BookCard';
 import { BookGridCard } from '../components/BookGridCard';
 
@@ -68,6 +68,7 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
 
   const user = useAppSelector((state) => state.auth.user);
   const cachedBooks = useAppSelector((state) => state.books.items);
+  const cachedQueries = useAppSelector((state) => state.books.queries);
   const favouriteItems = useAppSelector((state) => state.favourites.items);
   const { isOffline } = useConnectivity();
 
@@ -85,20 +86,31 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
 
   const activeQuery =
     debouncedQuery || (selectedGenre.id === 'all' ? undefined : selectedGenre.query);
+  const cacheKey = debouncedQuery
+    ? `search:${debouncedQuery.toLowerCase()}`
+    : `genre:${selectedGenre.id}`;
 
   const { data, isLoading, isFetching, isError, refetch } = useGetBooksQuery(activeQuery, {
     skip: isOffline,
   });
 
   useEffect(() => {
-    if (data && data.length > 0 && !debouncedQuery && selectedGenre.id === 'all') {
+    if (!data || data.length === 0) return;
+
+    if (!debouncedQuery && selectedGenre.id === 'all') {
       dispatch(setBooks(data));
     }
-  }, [data, debouncedQuery, dispatch, selectedGenre.id]);
+    dispatch(cacheQueryBooks({ queryKey: cacheKey, books: data }));
+  }, [cacheKey, data, debouncedQuery, dispatch, selectedGenre.id]);
 
   const books = useMemo<Book[]>(() => {
     if (!isOffline && data) {
       return data;
+    }
+
+    const exactCached = cachedQueries?.[cacheKey];
+    if (exactCached && exactCached.length > 0) {
+      return exactCached;
     }
 
     if (!debouncedQuery) {
@@ -111,7 +123,7 @@ export function HomeScreen({ onSelectBook }: HomeScreenProps) {
         book.title.toLowerCase().includes(q) ||
         book.authors.some((author) => author.toLowerCase().includes(q)),
     );
-  }, [cachedBooks, data, debouncedQuery, isOffline]);
+  }, [cacheKey, cachedBooks, cachedQueries, data, debouncedQuery, isOffline]);
 
   const favouriteIds = useMemo(
     () => new Set(favouriteItems.map((item) => item.id)),

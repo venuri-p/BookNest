@@ -6,7 +6,11 @@ import { Provider } from 'react-redux';
 import ReactTestRenderer from 'react-test-renderer';
 import { booksApi } from '../src/api/booksApi';
 import authReducer from '../src/features/auth/authSlice';
-import booksReducer, { saveBookDetails, setBooks } from '../src/features/books/booksSlice';
+import booksReducer, {
+  cacheQueryBooks,
+  saveBookDetails,
+  setBooks,
+} from '../src/features/books/booksSlice';
 import { BookDetailsScreen } from '../src/features/books/screens/BookDetailsScreen';
 import { HomeScreen } from '../src/features/books/screens/HomeScreen';
 import * as connectivity from '../src/features/offline/useConnectivity';
@@ -153,5 +157,51 @@ describe('Book Discovery & Details', () => {
     expect(json).toContain('FROM THE CHAPTERLY SHELVES');
     expect(json).toContain('A classic novel of manners.');
     expect(json).toContain('Classics');
+  });
+
+  test('HomeScreen returns cached genre results when offline', async () => {
+    jest.spyOn(connectivity, 'useConnectivity').mockReturnValue({
+      isOnline: false,
+      isOffline: true,
+    });
+
+    const store = createTestStore();
+    store.dispatch(
+      cacheQueryBooks({
+        queryKey: 'genre:fantasy',
+        books: [
+          {
+            id: 'OL999W',
+            title: 'The Name of the Wind',
+            authors: ['Patrick Rothfuss'],
+            coverId: 99999,
+            firstPublishYear: 2007,
+          },
+        ],
+      }),
+    );
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <Provider store={store}>
+          <SafeAreaProvider initialMetrics={TEST_METRICS}>
+            <HomeScreen onSelectBook={jest.fn()} />
+          </SafeAreaProvider>
+        </Provider>,
+      );
+    });
+
+    const fantasyPill = renderer.root.findByProps({ testID: 'genre-pill-fantasy' });
+    await ReactTestRenderer.act(async () => {
+      fantasyPill.props.onPress();
+    });
+
+    const textContent = renderer.root
+      .findAllByType(Text)
+      .map((node) => node.props.children)
+      .flat()
+      .join(' ');
+    expect(textContent).toContain('The Name of the Wind');
   });
 });
