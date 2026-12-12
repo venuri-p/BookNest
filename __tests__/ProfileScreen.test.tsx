@@ -7,6 +7,8 @@ import { authApi } from '../src/features/auth/api/authApi';
 import authReducer, { setCredentials } from '../src/features/auth/authSlice';
 import { ProfileScreen } from '../src/features/auth/screens/ProfileScreen';
 import * as authStorage from '../src/features/auth/storage/authStorage';
+import booksReducer from '../src/features/books/booksSlice';
+import favouritesReducer from '../src/features/favourites/favouriteSlice';
 
 const TEST_METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -17,6 +19,8 @@ function createTestStore() {
   return configureStore({
     reducer: {
       auth: authReducer,
+      books: booksReducer,
+      favourites: favouritesReducer,
       [authApi.reducerPath]: authApi.reducer,
     },
     middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(authApi.middleware),

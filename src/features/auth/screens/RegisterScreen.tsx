@@ -2,17 +2,9 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import {
-  ActivityIndicator,
-  Alert,
-  Pressable,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  View,
-} from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { AppButton } from '../../../components/ui/AppButton';
-import { authColors, spacing, typography } from '../../../theme';
+import { authColors, spacing, typography, useAppTheme } from '../../../theme';
 import { useRegisterMutation } from '../api/authApi';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
@@ -25,26 +17,11 @@ import {
 type RegisterScreenProps = {
   onNavigateToLogin: () => void;
   onBack?: () => void;
-  colorScheme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
 };
 
-export function RegisterScreen({
-  onNavigateToLogin,
-  onBack,
-  colorScheme,
-  onToggleTheme,
-}: RegisterScreenProps) {
-  const systemScheme = useColorScheme();
-  const [localScheme, setLocalScheme] = useState<'light' | 'dark'>(
-    systemScheme === 'dark' ? 'dark' : 'light',
-  );
-  const mode = colorScheme ?? localScheme;
+export function RegisterScreen({ onNavigateToLogin, onBack }: RegisterScreenProps) {
+  const { mode, isDark: isDarkMode } = useAppTheme();
   const theme = authColors[mode];
-  const isDarkMode = mode === 'dark';
-
-  const handleToggleTheme =
-    onToggleTheme ?? (() => setLocalScheme((prev) => (prev === 'dark' ? 'light' : 'dark')));
 
   const [registerUser, { isLoading }] = useRegisterMutation();
   const [authError, setAuthError] = useState<string | null>(null);
@@ -93,7 +70,6 @@ export function RegisterScreen({
     <AuthLayout
       theme={theme}
       isDarkMode={isDarkMode}
-      onToggleTheme={handleToggleTheme}
       onBack={onBack}
       eyebrow="JOIN CHAPTERLY"
       heading={'Start your reading\njourney.'}

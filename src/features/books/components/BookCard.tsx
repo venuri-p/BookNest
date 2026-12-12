@@ -1,11 +1,13 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { authColors, spacing, typography } from '../../../theme';
+import { getBookRating, StarRating } from '../../../components/ui/StarRating';
+import { spacing, typography, useAppTheme } from '../../../theme';
 import type { Book } from '../books.types';
 
 type BookCardProps = {
   book: Book;
   isFavourite: boolean;
+  isDownloaded?: boolean;
   onPress: () => void;
   onToggleFavourite: () => void;
 };
@@ -21,8 +23,14 @@ export function getCoverUrl(coverId?: number, size: 'M' | 'L' = 'M'): string | n
   return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
 }
 
-export function BookCard({ book, isFavourite, onPress, onToggleFavourite }: BookCardProps) {
-  const theme = authColors.light;
+export function BookCard({
+  book,
+  isFavourite,
+  isDownloaded = false,
+  onPress,
+  onToggleFavourite,
+}: BookCardProps) {
+  const { theme } = useAppTheme();
   const coverUri = getCoverUrl(book.coverId, 'M');
   const authors = book.authors.length > 0 ? book.authors.join(', ') : 'Unknown author';
 
@@ -34,8 +42,8 @@ export function BookCard({ book, isFavourite, onPress, onToggleFavourite }: Book
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.cardBg,
-          borderColor: theme.cardBorder,
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
         },
         pressed && styles.pressed,
       ]}
@@ -43,23 +51,27 @@ export function BookCard({ book, isFavourite, onPress, onToggleFavourite }: Book
       {coverUri ? (
         <Image source={{ uri: coverUri }} style={styles.cover} resizeMode="cover" />
       ) : (
-        <View style={[styles.coverPlaceholder, { backgroundColor: theme.bannerBg }]}>
-          <Feather name="book-open" size={22} color={theme.bannerAccent} />
+        <View style={[styles.coverPlaceholder, { backgroundColor: theme.headerBg }]}>
+          <Feather name="book-open" size={22} color={theme.headerText} />
         </View>
       )}
 
       <View style={styles.content}>
-        <Text numberOfLines={2} style={[styles.title, { color: theme.heading }]}>
+        <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
           {book.title}
         </Text>
-        <Text numberOfLines={1} style={[styles.author, { color: theme.subtitle }]}>
+        <Text numberOfLines={1} style={[styles.author, { color: theme.textSecondary }]}>
           {authors}
         </Text>
-        {book.firstPublishYear ? (
-          <Text style={[styles.year, { color: theme.footnote }]}>
-            First published {book.firstPublishYear}
-          </Text>
-        ) : null}
+        <View style={styles.metaRow}>
+          <StarRating rating={getBookRating(book)} compact />
+          {isDownloaded ? (
+            <View style={[styles.offlinePill, { backgroundColor: theme.surfaceWarm }]}>
+              <Feather name="check-circle" size={11} color={theme.primary} />
+              <Text style={[styles.offlineText, { color: theme.primary }]}>Offline</Text>
+            </View>
+          ) : null}
+        </View>
       </View>
 
       <Pressable
@@ -71,16 +83,12 @@ export function BookCard({ book, isFavourite, onPress, onToggleFavourite }: Book
         style={[
           styles.favButton,
           {
-            backgroundColor: isFavourite ? theme.primaryButtonBg : theme.iconButtonBg,
-            borderColor: isFavourite ? theme.primaryButtonBg : theme.iconButtonBorder,
+            backgroundColor: isFavourite ? theme.accent : theme.surfaceMuted,
+            borderColor: isFavourite ? theme.accent : theme.border,
           },
         ]}
       >
-        <Feather
-          name="bookmark"
-          size={17}
-          color={isFavourite ? theme.primaryButtonText : theme.heading}
-        />
+        <Feather name="bookmark" size={17} color={isFavourite ? theme.accentText : theme.text} />
       </Pressable>
     </Pressable>
   );
@@ -126,9 +134,24 @@ const styles = StyleSheet.create({
     fontSize: typography.caption - 1,
     fontWeight: '500',
   },
-  year: {
-    marginTop: spacing.xs,
-    fontSize: typography.small,
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 2,
+    gap: spacing.xs,
+  },
+  offlinePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 999,
+  },
+  offlineText: {
+    fontSize: 10,
+    fontWeight: '700',
   },
   favButton: {
     width: 40,

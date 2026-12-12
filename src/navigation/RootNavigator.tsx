@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { AppButton } from '../components/ui/AppButton';
 import { retrySessionCheck, setUnauthenticated } from '../features/auth/authSlice';
 import { SplashScreen } from '../screens/SplashScreen';
-import { authColors, colors, spacing, typography } from '../theme';
+import { authColors, colors, spacing, typography, useAppTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
@@ -14,6 +14,7 @@ type EntryMode = 'splash' | 'auth' | 'guest';
 
 export function RootNavigator() {
   const dispatch = useAppDispatch();
+  const { mode } = useAppTheme();
   const status = useAppSelector((state) => state.auth.status);
   const [entryMode, setEntryMode] = useState<EntryMode>('splash');
 
@@ -26,7 +27,7 @@ export function RootNavigator() {
   }
 
   if (status === 'offline') {
-    const theme = authColors.light;
+    const theme = authColors[mode];
     return (
       <View style={[styles.offlineContainer, { backgroundColor: theme.background }]}>
         <Text style={[styles.offlineTitle, { color: theme.heading }]}>Connection issue</Text>

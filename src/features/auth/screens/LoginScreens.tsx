@@ -2,10 +2,10 @@ import Feather from '@expo/vector-icons/Feather';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { ActivityIndicator, Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAppDispatch } from '../../../app/hooks';
 import { AppButton } from '../../../components/ui/AppButton';
-import { authColors, spacing, typography } from '../../../theme';
+import { authColors, spacing, typography, useAppTheme } from '../../../theme';
 import { useLoginMutation } from '../api/authApi';
 import { setCredentials } from '../authSlice';
 import { AuthInput } from '../components/AuthInput';
@@ -16,27 +16,12 @@ import { getAuthErrorMessage, loginSchema, type LoginFormValues } from '../valid
 type LoginScreenProps = {
   onNavigateToRegister: () => void;
   onBack?: () => void;
-  colorScheme?: 'light' | 'dark';
-  onToggleTheme?: () => void;
 };
 
-export function LoginScreen({
-  onNavigateToRegister,
-  onBack,
-  colorScheme,
-  onToggleTheme,
-}: LoginScreenProps) {
+export function LoginScreen({ onNavigateToRegister, onBack }: LoginScreenProps) {
   const dispatch = useAppDispatch();
-  const systemScheme = useColorScheme();
-  const [localScheme, setLocalScheme] = useState<'light' | 'dark'>(
-    systemScheme === 'dark' ? 'dark' : 'light',
-  );
-  const mode = colorScheme ?? localScheme;
+  const { mode, isDark: isDarkMode } = useAppTheme();
   const theme = authColors[mode];
-  const isDarkMode = mode === 'dark';
-
-  const handleToggleTheme =
-    onToggleTheme ?? (() => setLocalScheme((prev) => (prev === 'dark' ? 'light' : 'dark')));
 
   const [login, { isLoading }] = useLoginMutation();
   const [authError, setAuthError] = useState<string | null>(null);
@@ -87,7 +72,6 @@ export function LoginScreen({
     <AuthLayout
       theme={theme}
       isDarkMode={isDarkMode}
-      onToggleTheme={handleToggleTheme}
       onBack={onBack}
       eyebrow="HELLO, READER"
       heading="Welcome back."

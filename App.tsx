@@ -7,7 +7,7 @@ import { hydrateStore, startPersistence } from './src/app/persistance';
 import { store } from './src/app/store';
 import { AuthBootstrap } from './src/features/auth/AuthBootstrap';
 import { RootNavigator } from './src/navigation/RootNavigator';
-import { colors } from './src/theme';
+import { colors, ThemeProvider } from './src/theme';
 
 export default function App() {
   const [ready, setReady] = useState(false);
@@ -35,17 +35,19 @@ export default function App() {
 
   return (
     <Provider store={store}>
-      <SafeAreaProvider>
-        {!ready ? (
-          <View style={styles.loaderContainer}>
-            <ActivityIndicator size="large" color={colors.primary} />
-          </View>
-        ) : (
-          <AuthBootstrap>
-            <RootNavigator />
-          </AuthBootstrap>
-        )}
-      </SafeAreaProvider>
+      <ThemeProvider>
+        <SafeAreaProvider>
+          {!ready ? (
+            <View style={styles.loaderContainer}>
+              <ActivityIndicator size="large" color={colors.primary} />
+            </View>
+          ) : (
+            <AuthBootstrap>
+              <RootNavigator />
+            </AuthBootstrap>
+          )}
+        </SafeAreaProvider>
+      </ThemeProvider>
     </Provider>
   );
 }

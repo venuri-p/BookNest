@@ -6,6 +6,7 @@ import { store } from '../src/app/store';
 import { LoginScreen } from '../src/features/auth/screens/LoginScreens';
 import { RegisterScreen } from '../src/features/auth/screens/RegisterScreen';
 import { loginSchema, registerSchema } from '../src/features/auth/validation/authSchemas';
+import { ThemeProvider } from '../src/theme';
 
 const TEST_METRICS = {
   frame: { x: 0, y: 0, width: 390, height: 844 },
@@ -20,9 +21,11 @@ describe('Auth Screens', () => {
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
         <Provider store={store}>
-          <SafeAreaProvider initialMetrics={TEST_METRICS}>
-            <LoginScreen onNavigateToRegister={onNavigateToRegister} />
-          </SafeAreaProvider>
+          <ThemeProvider>
+            <SafeAreaProvider initialMetrics={TEST_METRICS}>
+              <LoginScreen onNavigateToRegister={onNavigateToRegister} />
+            </SafeAreaProvider>
+          </ThemeProvider>
         </Provider>,
       );
     });
@@ -31,6 +34,7 @@ describe('Auth Screens', () => {
     expect(json).toContain('HELLO, READER');
     expect(json).toContain('Welcome back.');
     expect(json).toContain('Continue as demo reader');
+    expect(renderer.root.findAllByProps({ testID: 'auth-theme-toggle' })).toHaveLength(0);
 
     const registerLink = renderer.root.findByProps({ testID: 'login-to-register-link' });
     await ReactTestRenderer.act(async () => {
@@ -47,9 +51,11 @@ describe('Auth Screens', () => {
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
         <Provider store={store}>
-          <SafeAreaProvider initialMetrics={TEST_METRICS}>
-            <RegisterScreen onNavigateToLogin={onNavigateToLogin} />
-          </SafeAreaProvider>
+          <ThemeProvider>
+            <SafeAreaProvider initialMetrics={TEST_METRICS}>
+              <RegisterScreen onNavigateToLogin={onNavigateToLogin} />
+            </SafeAreaProvider>
+          </ThemeProvider>
         </Provider>,
       );
     });

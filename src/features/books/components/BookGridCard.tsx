@@ -1,14 +1,16 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
-import { authColors, spacing, typography } from '../../../theme';
+import { getBookRating, StarRating } from '../../../components/ui/StarRating';
+import { spacing, typography, useAppTheme } from '../../../theme';
 import type { Book } from '../books.types';
 import { getCoverUrl } from './BookCard';
 
 type BookGridCardProps = {
   book: Book;
   genreLabel: string;
-  backdropColor: string;
+  backdropColor?: string;
   isFavourite: boolean;
+  isDownloaded?: boolean;
   onPress: () => void;
   onToggleFavourite: () => void;
 };
@@ -24,10 +26,11 @@ export function BookGridCard({
   genreLabel,
   backdropColor,
   isFavourite,
+  isDownloaded = false,
   onPress,
   onToggleFavourite,
 }: BookGridCardProps) {
-  const theme = authColors.light;
+  const { theme } = useAppTheme();
   const coverUri = getCoverUrl(book.coverId, 'M');
   const author = book.authors[0] ?? 'Unknown author';
 
@@ -39,20 +42,26 @@ export function BookGridCard({
       style={({ pressed }) => [
         styles.card,
         {
-          backgroundColor: theme.cardBg,
-          borderColor: theme.cardBorder,
+          backgroundColor: theme.surface,
+          borderColor: theme.border,
         },
         pressed && styles.pressed,
       ]}
     >
-      <View style={[styles.coverStage, { backgroundColor: backdropColor }]}>
+      <View style={[styles.coverStage, { backgroundColor: backdropColor ?? theme.surfaceMuted }]}>
         {coverUri ? (
           <Image source={{ uri: coverUri }} style={styles.coverImage} resizeMode="cover" />
         ) : (
-          <View style={[styles.coverPlaceholder, { backgroundColor: theme.bannerBg }]}>
-            <Feather name="book-open" size={26} color={theme.bannerAccent} />
+          <View style={[styles.coverPlaceholder, { backgroundColor: theme.headerBg }]}>
+            <Feather name="book-open" size={26} color={theme.headerText} />
           </View>
         )}
+
+        {isDownloaded ? (
+          <View style={[styles.offlineBadge, { backgroundColor: theme.surface }]}>
+            <Feather name="check-circle" size={12} color={theme.primary} />
+          </View>
+        ) : null}
 
         <Pressable
           testID={`book-grid-fav-${book.id}`}
@@ -63,29 +72,26 @@ export function BookGridCard({
           style={[
             styles.bookmarkBadge,
             {
-              backgroundColor: isFavourite ? theme.primaryButtonBg : theme.cardBg,
-              borderColor: isFavourite ? theme.primaryButtonBg : theme.cardBorder,
+              backgroundColor: isFavourite ? theme.accent : theme.surface,
+              borderColor: isFavourite ? theme.accent : theme.border,
             },
           ]}
         >
-          <Feather
-            name="bookmark"
-            size={15}
-            color={isFavourite ? theme.primaryButtonText : theme.heading}
-          />
+          <Feather name="bookmark" size={15} color={isFavourite ? theme.accentText : theme.text} />
         </Pressable>
       </View>
 
       <View style={styles.body}>
-        <Text numberOfLines={1} style={[styles.genreLabel, { color: theme.eyebrow }]}>
+        <Text numberOfLines={1} style={[styles.genreLabel, { color: theme.accent }]}>
           {genreLabel.toUpperCase()}
         </Text>
-        <Text numberOfLines={2} style={[styles.title, { color: theme.heading }]}>
+        <Text numberOfLines={2} style={[styles.title, { color: theme.text }]}>
           {book.title}
         </Text>
-        <Text numberOfLines={1} style={[styles.author, { color: theme.subtitle }]}>
+        <Text numberOfLines={1} style={[styles.author, { color: theme.textSecondary }]}>
           {author}
         </Text>
+        <StarRating rating={getBookRating(book)} compact />
       </View>
     </Pressable>
   );
@@ -129,6 +135,16 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  offlineBadge: {
+    position: 'absolute',
+    top: spacing.sm + 2,
+    left: spacing.sm + 2,
+    width: 26,
+    height: 26,
+    borderRadius: 13,
     alignItems: 'center',
     justifyContent: 'center',
   },

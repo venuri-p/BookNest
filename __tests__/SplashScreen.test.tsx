@@ -50,6 +50,6 @@ describe('SplashScreen', () => {
 
     const json = JSON.stringify(renderer.toJSON());
     expect(json).toContain('Chapterly');
-    expect(json).toContain('#F6F3EC');
+    expect(json).toContain('#F7F3EB');
   });
 });

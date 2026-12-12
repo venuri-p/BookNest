@@ -2,8 +2,9 @@ import Feather from '@expo/vector-icons/Feather';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 
 import { ProfileScreen } from '../features/auth/screens/ProfileScreen';
+import { SearchScreen } from '../features/books/screens/SearchScreen';
 import { FavouriteScreen } from '../features/favourites/screens/FavouriteScreen';
-import { colors } from '../theme';
+import { useAppTheme } from '../theme';
 import { HomeNavigator } from './HomeNavigator';
 import type { MainTabParamList } from './types';
 
@@ -13,18 +14,26 @@ type MainTabNavigatorProps = {
   onLoggedOut?: () => void;
 };
 
-const TAB_ICONS: Record<keyof MainTabParamList, 'home' | 'bookmark' | 'user'> = {
+const TAB_ICONS: Record<keyof MainTabParamList, 'home' | 'bookmark' | 'search' | 'user'> = {
   HomeTab: 'home',
   Favourites: 'bookmark',
+  Search: 'search',
   Profile: 'user',
 };
 
 export function MainTabNavigator({ onLoggedOut = () => {} }: MainTabNavigatorProps) {
+  const { theme } = useAppTheme();
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
+        tabBarActiveTintColor: theme.primary,
+        tabBarInactiveTintColor: theme.textSecondary,
+        tabBarStyle: {
+          backgroundColor: theme.tabBarBg,
+          borderTopColor: theme.tabBarBorder,
+        },
         tabBarIcon: ({ color, size }) => (
           <Feather name={TAB_ICONS[route.name]} size={size} color={color} />
         ),
@@ -38,6 +47,15 @@ export function MainTabNavigator({ onLoggedOut = () => {} }: MainTabNavigatorPro
               navigation.navigate('HomeTab', { screen: 'BookDetails', params: { bookId } })
             }
             onExploreBooks={() => navigation.navigate('HomeTab')}
+          />
+        )}
+      </Tab.Screen>
+      <Tab.Screen name="Search" options={{ title: 'Search' }}>
+        {({ navigation }) => (
+          <SearchScreen
+            onSelectBook={(bookId) =>
+              navigation.navigate('HomeTab', { screen: 'BookDetails', params: { bookId } })
+            }
           />
         )}
       </Tab.Screen>

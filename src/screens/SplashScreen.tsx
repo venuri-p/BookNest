@@ -1,18 +1,10 @@
 import Feather from '@expo/vector-icons/Feather';
 import { StatusBar } from 'expo-status-bar';
-import {
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  useColorScheme,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ReadingRoomArch } from '../components/splash/ReadingRoomArch';
 import { AppButton } from '../components/ui/AppButton';
-import { spacing, splashColors, typography } from '../theme';
+import { spacing, splashColors, typography, useAppTheme } from '../theme';
 
 export type SplashScreenProps = {
   onGetStarted: () => void;
@@ -28,9 +20,8 @@ export function SplashScreen({
   onExploreAsGuest,
   colorSchemeOverride,
 }: SplashScreenProps) {
-  const systemScheme = useColorScheme();
-  const mode: 'light' | 'dark' =
-    colorSchemeOverride ?? (systemScheme === 'dark' ? 'dark' : 'light');
+  const { mode: appThemeMode } = useAppTheme();
+  const mode: 'light' | 'dark' = colorSchemeOverride ?? appThemeMode;
   const theme = splashColors[mode];
   const isLightMode = mode === 'light';
 
