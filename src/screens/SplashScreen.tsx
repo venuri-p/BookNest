@@ -8,18 +8,13 @@ import { spacing, splashColors, typography, useAppTheme } from '../theme';
 
 export type SplashScreenProps = {
   onGetStarted: () => void;
-  onExploreAsGuest: () => void;
   colorSchemeOverride?: 'light' | 'dark';
 };
 
 /**
  * Chapterly welcome / splash screen supporting light and dark color schemes.
  */
-export function SplashScreen({
-  onGetStarted,
-  onExploreAsGuest,
-  colorSchemeOverride,
-}: SplashScreenProps) {
+export function SplashScreen({ onGetStarted, colorSchemeOverride }: SplashScreenProps) {
   const { mode: appThemeMode } = useAppTheme();
   const mode: 'light' | 'dark' = colorSchemeOverride ?? appThemeMode;
   const theme = splashColors[mode];
@@ -79,21 +74,6 @@ export function SplashScreen({
               ]}
               textStyle={[styles.primaryButtonText, { color: theme.primaryButtonText }]}
               rightIcon={<Feather name="arrow-right" size={18} color={theme.primaryButtonText} />}
-            />
-
-            <AppButton
-              testID="splash-guest-button"
-              title="Explore as a guest"
-              onPress={onExploreAsGuest}
-              style={[
-                styles.buttonBase,
-                styles.secondaryButton,
-                {
-                  backgroundColor: theme.secondaryButtonBg,
-                  borderColor: theme.secondaryButtonBorder,
-                },
-              ]}
-              textStyle={[styles.secondaryButtonText, { color: theme.secondaryButtonText }]}
             />
           </View>
         </View>

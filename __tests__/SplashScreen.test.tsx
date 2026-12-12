@@ -3,18 +3,13 @@ import ReactTestRenderer from 'react-test-renderer';
 import { SplashScreen } from '../src/screens/SplashScreen';
 
 describe('SplashScreen', () => {
-  test('renders dark mode with expected copy and triggers button callbacks', async () => {
+  test('renders dark mode with expected copy and triggers Get started callback', async () => {
     const onGetStarted = jest.fn();
-    const onExploreAsGuest = jest.fn();
 
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
-        <SplashScreen
-          colorSchemeOverride="dark"
-          onGetStarted={onGetStarted}
-          onExploreAsGuest={onExploreAsGuest}
-        />,
+        <SplashScreen colorSchemeOverride="dark" onGetStarted={onGetStarted} />,
       );
     });
 
@@ -23,28 +18,22 @@ describe('SplashScreen', () => {
     expect(json).toContain('Chapterly');
     expect(json).toContain('DISCOVER. SAVE. READ.');
     expect(json).toContain('A quiet corner to find your next great read.');
+    expect(renderer.root.findAllByProps({ testID: 'splash-guest-button' })).toHaveLength(0);
 
     const getStartedBtn = renderer.root.findByProps({ testID: 'splash-get-started-button' });
-    const guestBtn = renderer.root.findByProps({ testID: 'splash-guest-button' });
 
     await ReactTestRenderer.act(async () => {
       getStartedBtn.props.onPress();
-      guestBtn.props.onPress();
     });
 
     expect(onGetStarted).toHaveBeenCalledTimes(1);
-    expect(onExploreAsGuest).toHaveBeenCalledTimes(1);
   });
 
   test('renders light mode without crashing', async () => {
     let renderer!: ReactTestRenderer.ReactTestRenderer;
     await ReactTestRenderer.act(async () => {
       renderer = ReactTestRenderer.create(
-        <SplashScreen
-          colorSchemeOverride="light"
-          onGetStarted={jest.fn()}
-          onExploreAsGuest={jest.fn()}
-        />,
+        <SplashScreen colorSchemeOverride="light" onGetStarted={jest.fn()} />,
       );
     });
 

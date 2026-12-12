@@ -68,13 +68,6 @@ export function LoginScreen({ onNavigateToRegister, onBack }: LoginScreenProps) 
     }
   }
 
-  async function handleDemoLogin() {
-    await submitCredentials({
-      username: 'emilys',
-      password: 'emilyspass',
-    });
-  }
-
   return (
     <AuthLayout
       theme={theme}
@@ -161,19 +154,21 @@ export function LoginScreen({ onNavigateToRegister, onBack }: LoginScreenProps) 
 
       <View style={[styles.divider, { backgroundColor: theme.divider }]} />
 
-      <Pressable
-        testID="demo-reader-button"
-        accessibilityRole="button"
-        onPress={handleDemoLogin}
-        disabled={isLoading}
-        style={({ pressed }) => [styles.demoButton, pressed && styles.pressed]}
+      <View
+        testID="sample-credentials-box"
+        style={[
+          styles.credentialsBox,
+          { backgroundColor: theme.inputBg, borderColor: theme.inputBorder },
+        ]}
       >
-        <Text style={[styles.demoText, { color: theme.demoText }]}>Continue as demo reader</Text>
-      </Pressable>
-
-      <Text style={[styles.footnote, { color: theme.footnote }]}>
-        This is a prototype. Use sample credentials.
-      </Text>
+        <Text style={[styles.credentialsText, { color: theme.mutedText }]}>
+          Username: <Text style={[styles.credentialsValue, { color: theme.linkText }]}>emilys</Text>
+        </Text>
+        <Text style={[styles.credentialsText, { color: theme.mutedText }]}>
+          Password:{' '}
+          <Text style={[styles.credentialsValue, { color: theme.linkText }]}>emilyspass</Text>
+        </Text>
+      </View>
     </AuthLayout>
   );
 }
@@ -215,20 +210,18 @@ const styles = StyleSheet.create({
     height: 1,
     marginVertical: spacing.md + 2,
   },
-  demoButton: {
+  credentialsBox: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 4,
+    gap: spacing.xs,
     alignItems: 'center',
-    paddingVertical: spacing.xs + 2,
   },
-  pressed: {
-    opacity: 0.7,
+  credentialsText: {
+    fontSize: typography.caption - 1,
   },
-  demoText: {
-    fontSize: typography.caption,
-    fontWeight: '600',
-  },
-  footnote: {
-    marginTop: spacing.md,
-    fontSize: typography.small,
-    textAlign: 'center',
+  credentialsValue: {
+    fontWeight: '700',
   },
 });

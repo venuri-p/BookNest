@@ -10,7 +10,7 @@ import { authColors, colors, spacing, typography, useAppTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
 
-type EntryMode = 'splash' | 'auth' | 'guest';
+type EntryMode = 'splash' | 'auth';
 
 export function RootNavigator() {
   const dispatch = useAppDispatch();
@@ -62,17 +62,12 @@ export function RootNavigator() {
   }
 
   if (status === 'unauthenticated' && entryMode === 'splash') {
-    return (
-      <SplashScreen
-        onGetStarted={() => setEntryMode('auth')}
-        onExploreAsGuest={() => setEntryMode('guest')}
-      />
-    );
+    return <SplashScreen onGetStarted={() => setEntryMode('auth')} />;
   }
 
   return (
     <NavigationContainer>
-      {status === 'authenticated' || entryMode === 'guest' ? (
+      {status === 'authenticated' ? (
         <MainTabNavigator onLoggedOut={() => setEntryMode('auth')} />
       ) : (
         <AuthNavigator onBackToSplash={() => setEntryMode('splash')} />

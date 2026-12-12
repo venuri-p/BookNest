@@ -221,10 +221,6 @@ export function RegisterScreen({ onNavigateToLogin, onBack }: RegisterScreenProp
           <Text style={[styles.linkText, { color: theme.linkText }]}>Log in</Text>
         </Pressable>
       </View>
-
-      <Text style={[styles.footnote, { color: theme.footnote }]}>
-        This is a prototype. Use sample credentials.
-      </Text>
     </AuthLayout>
   );
 }
@@ -261,10 +257,5 @@ const styles = StyleSheet.create({
   linkText: {
     fontSize: typography.caption,
     fontWeight: '700',
-  },
-  footnote: {
-    marginTop: spacing.lg,
-    fontSize: typography.small,
-    textAlign: 'center',
   },
 });

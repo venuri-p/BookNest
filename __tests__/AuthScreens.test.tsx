@@ -33,7 +33,9 @@ describe('Auth Screens', () => {
     const json = JSON.stringify(renderer.toJSON());
     expect(json).toContain('HELLO, READER');
     expect(json).toContain('Welcome back.');
-    expect(json).toContain('Continue as demo reader');
+    expect(json).toContain('emilys');
+    expect(json).toContain('emilyspass');
+    expect(renderer.root.findAllByProps({ testID: 'demo-reader-button' })).toHaveLength(0);
     expect(renderer.root.findAllByProps({ testID: 'auth-theme-toggle' })).toHaveLength(0);
 
     const registerLink = renderer.root.findByProps({ testID: 'login-to-register-link' });
