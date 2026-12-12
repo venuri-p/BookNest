@@ -10,7 +10,7 @@ import { useLoginMutation } from '../api/authApi';
 import { setCredentials } from '../authSlice';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
-import { saveSession } from '../storage/authStorage';
+import { createLocalSession, findRegisteredUser, saveSession } from '../storage/authStorage';
 import { getAuthErrorMessage, loginSchema, type LoginFormValues } from '../validation/authSchemas';
 
 type LoginScreenProps = {
@@ -56,6 +56,13 @@ export function LoginScreen({
   async function submitCredentials(values: LoginFormValues) {
     setAuthError(null);
     try {
+      const localUser = await findRegisteredUser(values.username, values.password);
+      if (localUser) {
+        await saveSession(createLocalSession(localUser.id));
+        dispatch(setCredentials(localUser));
+        return;
+      }
+
       const response = await login(values).unwrap();
       await saveSession({
         accessToken: response.accessToken,

@@ -16,6 +16,7 @@ import { authColors, spacing, typography } from '../../../theme';
 import { useRegisterMutation } from '../api/authApi';
 import { AuthInput } from '../components/AuthInput';
 import { AuthLayout } from '../components/AuthLayout';
+import { isLocalUsernameTaken, saveRegisteredUser } from '../storage/authStorage';
 import {
   getAuthErrorMessage,
   registerSchema,
@@ -71,7 +72,12 @@ export function RegisterScreen({
     const lastName = nameParts.slice(1).join(' ') || firstName;
 
     try {
-      await registerUser({
+      if (await isLocalUsernameTaken(values.username)) {
+        setAuthError('That username is already registered.');
+        return;
+      }
+
+      const response = await registerUser({
         firstName,
         lastName,
         username: values.username,
@@ -79,9 +85,18 @@ export function RegisterScreen({
         password: values.password,
       }).unwrap();
 
+      await saveRegisteredUser({
+        id: response.id,
+        firstName,
+        lastName,
+        username: values.username,
+        email: values.email,
+        password: values.password,
+      });
+
       Alert.alert(
-        'Registration Simulated',
-        'Account creation is simulated in this prototype and is not persisted on the server. Please log in using sample credentials.',
+        'Account Created',
+        'Your account has been saved locally. You can now log in with your username and password.',
         [{ text: 'Go to Log in', onPress: onNavigateToLogin }],
       );
     } catch (error) {
