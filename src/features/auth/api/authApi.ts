@@ -4,6 +4,8 @@ import type {
   AuthUser,
   LoginRequest,
   LoginResponse,
+  RefreshRequest,
+  RefreshResponse,
   RegisterRequest,
   RegisterResponse,
 } from '../types';
@@ -15,9 +17,9 @@ export const authApi = createApi({
     baseUrl: 'https://dummyjson.com',
   }),
 
-  endpoints: builder => ({
+  endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginRequest>({
-      query: credentials => ({
+      query: (credentials) => ({
         url: '/auth/login',
         method: 'POST',
         body: credentials,
@@ -25,7 +27,7 @@ export const authApi = createApi({
     }),
 
     register: builder.mutation<RegisterResponse, RegisterRequest>({
-      query: user => ({
+      query: (user) => ({
         url: '/users/add',
         method: 'POST',
         body: user,
@@ -33,17 +35,22 @@ export const authApi = createApi({
     }),
 
     getCurrentUser: builder.query<AuthUser, string>({
-      query: accessToken => ({
+      query: (accessToken) => ({
         url: '/auth/me',
         headers: {
           Authorization: `Bearer ${accessToken}`,
         },
       }),
     }),
+
+    refreshSession: builder.mutation<RefreshResponse, RefreshRequest>({
+      query: (body) => ({
+        url: '/auth/refresh',
+        method: 'POST',
+        body,
+      }),
+    }),
   }),
 });
 
-export const {
-  useLoginMutation,
-  useRegisterMutation,
-} = authApi;
+export const { useLoginMutation, useRegisterMutation } = authApi;

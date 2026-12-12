@@ -1,7 +1,7 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { AuthUser } from './types';
 
-type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated';
+type AuthStatus = 'checking' | 'authenticated' | 'unauthenticated' | 'offline';
 
 type AuthState = {
   user: AuthUser | null;
@@ -22,13 +22,23 @@ const authSlice = createSlice({
       state.status = 'authenticated';
     },
 
-    setUnauthenticated: state => {
+    setUnauthenticated: (state) => {
       state.user = null;
       state.status = 'unauthenticated';
+    },
+
+    setOffline: (state) => {
+      state.user = null;
+      state.status = 'offline';
+    },
+
+    retrySessionCheck: (state) => {
+      state.status = 'checking';
     },
   },
 });
 
-export const { setCredentials, setUnauthenticated } = authSlice.actions;
+export const { setCredentials, setUnauthenticated, setOffline, retrySessionCheck } =
+  authSlice.actions;
 
 export default authSlice.reducer;

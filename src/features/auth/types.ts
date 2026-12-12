@@ -33,3 +33,9 @@ export type StoredSession = {
   accessToken: string;
   refreshToken: string;
 };
+
+export type RefreshRequest = {
+  refreshToken: string;
+};
+
+export type RefreshResponse = StoredSession;
