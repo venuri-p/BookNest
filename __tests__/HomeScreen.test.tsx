@@ -265,4 +265,50 @@ describe('Book Discovery, Details & Search', () => {
       renderer.unmount();
     });
   });
+
+  test('HomeScreen returns cached genre results when offline', async () => {
+    jest.spyOn(connectivity, 'useConnectivity').mockReturnValue({
+      isOnline: false,
+      isOffline: true,
+    });
+
+    const store = createTestStore();
+    store.dispatch(
+      cacheQueryBooks({
+        queryKey: 'genre:fantasy',
+        books: [
+          {
+            id: 'OL999W',
+            title: 'The Name of the Wind',
+            authors: ['Patrick Rothfuss'],
+            coverId: 99999,
+            firstPublishYear: 2007,
+          },
+        ],
+      }),
+    );
+
+    let renderer!: ReactTestRenderer.ReactTestRenderer;
+    await ReactTestRenderer.act(async () => {
+      renderer = ReactTestRenderer.create(
+        <Provider store={store}>
+          <SafeAreaProvider initialMetrics={TEST_METRICS}>
+            <HomeScreen onSelectBook={jest.fn()} />
+          </SafeAreaProvider>
+        </Provider>,
+      );
+    });
+
+    const fantasyPill = renderer.root.findByProps({ testID: 'genre-pill-fantasy' });
+    await ReactTestRenderer.act(async () => {
+      fantasyPill.props.onPress();
+    });
+
+    const textContent = renderer.root
+      .findAllByType(Text)
+      .map((node) => node.props.children)
+      .flat()
+      .join(' ');
+    expect(textContent).toContain('The Name of the Wind');
+  });
 });
