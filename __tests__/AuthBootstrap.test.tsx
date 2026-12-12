@@ -151,4 +151,35 @@ describe('AuthBootstrap', () => {
     expect(clearSpy).toHaveBeenCalledTimes(1);
     expect(store.getState().auth.status).toBe('unauthenticated');
   });
+
+  test('restores locally registered user session without calling /auth/me', async () => {
+    jest.spyOn(authStorage, 'getSession').mockResolvedValue({
+      accessToken: 'local-user:99',
+      refreshToken: 'local-refresh:99',
+    });
+    jest.spyOn(authStorage, 'getLocalUserByToken').mockResolvedValue({
+      id: 99,
+      username: 'newreader',
+      email: 'new@example.com',
+      firstName: 'New',
+      lastName: 'Reader',
+    });
+    const getUserSpy = jest.spyOn(authApi.endpoints.getCurrentUser, 'initiate');
+
+    const store = createTestStore();
+
+    await ReactTestRenderer.act(async () => {
+      ReactTestRenderer.create(
+        <Provider store={store}>
+          <AuthBootstrap />
+        </Provider>,
+      );
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+
+    expect(getUserSpy).not.toHaveBeenCalled();
+    expect(store.getState().auth.status).toBe('authenticated');
+    expect(store.getState().auth.user?.username).toBe('newreader');
+  });
 });

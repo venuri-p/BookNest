@@ -2,7 +2,13 @@ import { useEffect, type PropsWithChildren } from 'react';
 import { useAppDispatch, useAppSelector } from '../../app/hooks';
 import { authApi } from './api/authApi';
 import { setCredentials, setOffline, setUnauthenticated } from './authSlice';
-import { clearSession, getSession, saveSession } from './storage/authStorage';
+import {
+  clearSession,
+  getLocalUserByToken,
+  getSession,
+  isLocalAccessToken,
+  saveSession,
+} from './storage/authStorage';
 
 function getErrorStatus(error: unknown): number | string | undefined {
   if (typeof error === 'object' && error !== null && 'status' in error) {
@@ -45,6 +51,19 @@ export function AuthBootstrap({ children }: PropsWithChildren) {
 
         if (!session) {
           if (active) dispatch(setUnauthenticated());
+          return;
+        }
+
+        if (isLocalAccessToken(session.accessToken)) {
+          const localUser = await getLocalUserByToken(session.accessToken);
+          if (!active) return;
+
+          if (localUser) {
+            dispatch(setCredentials(localUser));
+          } else {
+            await clearSession();
+            dispatch(setUnauthenticated());
+          }
           return;
         }
 
