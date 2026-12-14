@@ -285,8 +285,6 @@ Here are some glimpses of the BookNest experience.
 
 ![Offline Experience](docs/screenshots/offline.png)
 
-> 📌 Add your actual application screenshots to `docs/screenshots/` using the filenames above.
-
 ---
 
 ## 💡 Key Technical Decisions
